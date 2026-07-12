@@ -23,6 +23,8 @@ export default function Admin() {
   const [selectedOrgId, setSelectedOrgId] = useState<string>("");
   const [isEditMode, setIsEditMode] = useState(false);
   const [expandedEnsembles, setExpandedEnsembles] = useState<Set<string>>(new Set());
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const [orgForm, setOrgForm] = useState({
     name: "",
@@ -245,6 +247,13 @@ export default function Admin() {
       return;
     }
 
+    // Show confirmation dialog
+    setShowConfirmDialog(true);
+  };
+
+  const confirmSubmit = async () => {
+    setShowConfirmDialog(false);
+
     try {
       if (isEditMode) {
         // Update existing organization
@@ -324,6 +333,44 @@ export default function Admin() {
       window.location.reload();
     } catch (error) {
       setMessage({ type: "error", text: "Failed to save organization and ensembles" });
+    }
+  };
+
+  const handleDelete = () => {
+    setShowDeleteDialog(true);
+  };
+
+  const confirmDelete = async () => {
+    setShowDeleteDialog(false);
+    
+    try {
+      // Delete all ensembles for this organization first
+      for (const ensemble of ensembles) {
+        if (!ensemble.isNew) {
+          await fetch(`/api/admin/ensembles/${ensemble.id}`, {
+            method: "DELETE",
+            credentials: "include",
+          });
+        }
+      }
+
+      // Delete the organization
+      const response = await fetch(`/api/admin/organizations/${selectedOrgId}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to delete organization");
+      }
+
+      setMessage({ type: "success", text: "Organization and ensembles deleted successfully!" });
+      resetForm();
+      
+      // Refresh data
+      window.location.reload();
+    } catch (error) {
+      setMessage({ type: "error", text: "Failed to delete organization and ensembles" });
     }
   };
 
@@ -437,10 +484,10 @@ export default function Admin() {
                   <SelectContent>
                     <SelectItem value="new">➕ Create New Organization</SelectItem>
                     {organizations
-                      .sort((a, b) => (a.shortName || a.name).localeCompare(b.shortName || b.name))
+                      .sort((a, b) => a.name.localeCompare(b.name))
                       .map((org) => (
                         <SelectItem key={org.id} value={org.id}>
-                          {org.shortName || org.name}
+                          {org.name}
                         </SelectItem>
                       ))}
                   </SelectContent>
@@ -523,22 +570,12 @@ export default function Admin() {
 
                   <div>
                     <Label htmlFor="religiousAffiliation">Religious Affiliation</Label>
-                    <Select 
-                      value={orgForm.religiousAffiliation} 
-                      onValueChange={(value) => setOrgForm({ ...orgForm, religiousAffiliation: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select religious affiliation" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="None">None</SelectItem>
-                        <SelectItem value="Christian">Christian</SelectItem>
-                        <SelectItem value="Catholic">Catholic</SelectItem>
-                        <SelectItem value="Jewish">Jewish</SelectItem>
-                        <SelectItem value="Muslim">Muslim</SelectItem>
-                        <SelectItem value="Other">Other</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <Input
+                      id="religiousAffiliation"
+                      value={orgForm.religiousAffiliation}
+                      onChange={(e) => setOrgForm({ ...orgForm, religiousAffiliation: e.target.value })}
+                      placeholder="e.g., Christian, Catholic, Jewish, Muslim, None, etc."
+                    />
                   </div>
 
                   {/* Ensembles Section */}
@@ -620,22 +657,12 @@ export default function Admin() {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                   <div>
                                     <Label htmlFor={`ensemble-type-${ensemble.id}`}>Ensemble Type</Label>
-                                    <Select
+                                    <Input
+                                      id={`ensemble-type-${ensemble.id}`}
                                       value={ensemble.ensembleType}
-                                      onValueChange={(value) => updateEnsemble(ensemble.id, { ensembleType: value })}
-                                    >
-                                      <SelectTrigger>
-                                        <SelectValue placeholder="Select ensemble type" />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        <SelectItem value="Chamber Choir">Chamber Choir</SelectItem>
-                                        <SelectItem value="Community Choir">Community Choir</SelectItem>
-                                        <SelectItem value="Gospel Choir">Gospel Choir</SelectItem>
-                                        <SelectItem value="Jazz Ensemble">Jazz Ensemble</SelectItem>
-                                        <SelectItem value="Youth Choir">Youth Choir</SelectItem>
-                                        <SelectItem value="Other">Other</SelectItem>
-                                      </SelectContent>
-                                    </Select>
+                                      onChange={(e) => updateEnsemble(ensemble.id, { ensembleType: e.target.value })}
+                                      placeholder="e.g., Chamber Choir, Community Choir, Gospel Choir, etc."
+                                    />
                                   </div>
                                   <div>
                                     <Label htmlFor={`ensemble-voiceType-${ensemble.id}`}>Voice Type</Label>
@@ -741,37 +768,21 @@ export default function Admin() {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                   <div>
                                     <Label htmlFor={`ensemble-ageRestrictions-${ensemble.id}`}>Age Restrictions</Label>
-                                    <Select
+                                    <Input
+                                      id={`ensemble-ageRestrictions-${ensemble.id}`}
                                       value={ensemble.ageRestrictions}
-                                      onValueChange={(value) => updateEnsemble(ensemble.id, { ageRestrictions: value })}
-                                    >
-                                      <SelectTrigger>
-                                        <SelectValue placeholder="Select age restrictions" />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        <SelectItem value="None">None</SelectItem>
-                                        <SelectItem value="18+">18+</SelectItem>
-                                        <SelectItem value="21+">21+</SelectItem>
-                                        <SelectItem value="Other">Other</SelectItem>
-                                      </SelectContent>
-                                    </Select>
+                                      onChange={(e) => updateEnsemble(ensemble.id, { ageRestrictions: e.target.value })}
+                                      placeholder="e.g., None, 18+, 21+, Age 12+, etc."
+                                    />
                                   </div>
                                   <div>
                                     <Label htmlFor={`ensemble-otherRestrictions-${ensemble.id}`}>Other Restrictions</Label>
-                                    <Select
+                                    <Input
+                                      id={`ensemble-otherRestrictions-${ensemble.id}`}
                                       value={ensemble.otherRestrictions}
-                                      onValueChange={(value) => updateEnsemble(ensemble.id, { otherRestrictions: value })}
-                                    >
-                                      <SelectTrigger>
-                                        <SelectValue placeholder="Select other restrictions" />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        <SelectItem value="None">None</SelectItem>
-                                        <SelectItem value="Religious">Religious</SelectItem>
-                                        <SelectItem value="Gender">Gender</SelectItem>
-                                        <SelectItem value="Other">Other</SelectItem>
-                                      </SelectContent>
-                                    </Select>
+                                      onChange={(e) => updateEnsemble(ensemble.id, { otherRestrictions: e.target.value })}
+                                      placeholder="e.g., None, Religious, Gender, Student, etc."
+                                    />
                                   </div>
                                 </div>
 
@@ -817,6 +828,16 @@ export default function Admin() {
                     <Button type="submit" className="flex-1">
                       {isEditMode ? "Update Organization & Ensembles" : "Create Organization & Ensembles"}
                     </Button>
+                    {isEditMode && (
+                      <Button 
+                        type="button" 
+                        variant="destructive" 
+                        onClick={handleDelete}
+                        className="flex-1"
+                      >
+                        Delete Organization
+                      </Button>
+                    )}
                     <Button 
                       type="button" 
                       variant="outline" 
@@ -832,6 +853,72 @@ export default function Admin() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Confirmation Dialog */}
+      {showConfirmDialog && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <Card className="max-w-md mx-4">
+            <CardHeader>
+              <CardTitle>Confirm Changes</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="mb-4">
+                Are you sure you want to {isEditMode ? "update" : "create"} the organization "{orgForm.name}" and its {ensembles.length} ensemble{ensembles.length !== 1 ? 's' : ''}?
+              </p>
+              <div className="flex space-x-4">
+                <Button 
+                  onClick={confirmSubmit}
+                  className="flex-1"
+                >
+                  Yes, {isEditMode ? "Update" : "Create"}
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowConfirmDialog(false)}
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      {showDeleteDialog && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <Card className="max-w-md mx-4">
+            <CardHeader>
+              <CardTitle>Confirm Deletion</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="mb-4 text-red-600">
+                <strong>Warning:</strong> This action cannot be undone.
+              </p>
+              <p className="mb-4">
+                Are you sure you want to delete the organization "{orgForm.name}" and all its {ensembles.length} ensemble{ensembles.length !== 1 ? 's' : ''}?
+              </p>
+              <div className="flex space-x-4">
+                <Button 
+                  variant="destructive"
+                  onClick={confirmDelete}
+                  className="flex-1"
+                >
+                  Yes, Delete
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowDeleteDialog(false)}
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       <Footer />
     </div>

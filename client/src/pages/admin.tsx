@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -9,15 +9,72 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { CheckCircle, AlertCircle, LogOut, ChevronDown, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { CheckCircle, AlertCircle, LogOut, ChevronDown, ChevronRight, Plus, Trash2, Loader2 } from "lucide-react";
+import { queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import type { Organization, Ensemble } from "@shared/schema";
 
+type EnsembleForm = {
+  id: string;
+  name: string;
+  shortName: string;
+  website: string;
+  director: string;
+  ageGroup: string;
+  voiceType: string;
+  ensembleType: string;
+  location: string;
+  auditioned: string;
+  payLevel: string;
+  ageRestrictions: string;
+  otherRestrictions: string;
+  season: string;
+  rehearsalDetails: string;
+  description: string;
+  isNew?: boolean;
+};
+
+const emptyOrgForm = {
+  name: "",
+  shortName: "",
+  urlSlug: "",
+  website: "",
+  socialMedia: "",
+  email: "",
+  religiousAffiliation: "",
+  missionStatement: "",
+};
+
+function mapEnsembleToForm(e: Ensemble): EnsembleForm {
+  return {
+    id: e.id,
+    name: e.name || "",
+    shortName: e.shortName || "",
+    website: e.website || "",
+    director: e.director || "",
+    ageGroup: e.ageGroup || "",
+    voiceType: e.voiceType || "",
+    ensembleType: e.ensembleType || "",
+    location: e.location || "",
+    auditioned: e.auditioned || "",
+    payLevel: e.payLevel || "",
+    ageRestrictions: e.ageRestrictions || "",
+    otherRestrictions: e.otherRestrictions || "",
+    season: e.season || "",
+    rehearsalDetails: e.rehearsalDetails || "",
+    description: e.description || "",
+  };
+}
+
 export default function Admin() {
+  const { toast } = useToast();
+  const messageRef = useRef<HTMLDivElement>(null);
   const [password, setPassword] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [message, setMessage] = useState<{ type: "success" | "error"; title: string; text: string } | null>(null);
 
   // Form states
   const [selectedOrgId, setSelectedOrgId] = useState<string>("");
@@ -26,36 +83,8 @@ export default function Admin() {
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
-  const [orgForm, setOrgForm] = useState({
-    name: "",
-    shortName: "",
-    urlSlug: "",
-    website: "",
-    socialMedia: "",
-    email: "",
-    religiousAffiliation: "",
-    missionStatement: ""
-  });
-
-  const [ensembles, setEnsembles] = useState<Array<{
-    id: string;
-    name: string;
-    shortName: string;
-    website: string;
-    director: string;
-    ageGroup: string;
-    voiceType: string;
-    ensembleType: string;
-    location: string;
-    auditioned: string;
-    payLevel: string;
-    ageRestrictions: string;
-    otherRestrictions: string;
-    season: string;
-    rehearsalDetails: string;
-    description: string;
-    isNew?: boolean;
-  }>>([]);
+  const [orgForm, setOrgForm] = useState(emptyOrgForm);
+  const [ensembles, setEnsembles] = useState<EnsembleForm[]>([]);
 
   const { data: organizations = [] } = useQuery<Organization[]>({
     queryKey: ["/api/organizations"],
@@ -99,13 +128,13 @@ export default function Admin() {
       if (response.ok) {
         setIsAuthenticated(true);
         setPassword("");
-        setMessage({ type: "success", text: "Login successful!" });
+        setMessage({ type: "success", title: "Signed in", text: "You can now edit organizations and ensembles." });
       } else {
         const data = await response.json();
-        setMessage({ type: "error", text: data.message || "Login failed" });
+        setMessage({ type: "error", title: "Login failed", text: data.message || "Incorrect password." });
       }
     } catch (error) {
-      setMessage({ type: "error", text: "Login failed" });
+      setMessage({ type: "error", title: "Login failed", text: "Could not reach the server." });
     } finally {
       setIsLoading(false);
     }
@@ -118,9 +147,10 @@ export default function Admin() {
         credentials: "include"
       });
       setIsAuthenticated(false);
-      setMessage({ type: "success", text: "Logged out successfully!" });
+      resetForm();
+      setMessage({ type: "success", title: "Signed out", text: "You have been logged out." });
     } catch (error) {
-      setMessage({ type: "error", text: "Logout failed" });
+      setMessage({ type: "error", title: "Logout failed", text: "Please try again." });
     }
   };
 
@@ -128,68 +158,82 @@ export default function Admin() {
     setSelectedOrgId("");
     setIsEditMode(false);
     setExpandedEnsembles(new Set());
-    setOrgForm({
-      name: "",
-      shortName: "",
-      urlSlug: "",
-      website: "",
-      socialMedia: "",
-      email: "",
-      religiousAffiliation: "",
-      missionStatement: ""
-    });
+    setOrgForm(emptyOrgForm);
     setEnsembles([]);
+    setMessage(null);
+  };
+
+  const loadOrganizationIntoForm = (
+    orgId: string,
+    orgs: Organization[],
+    ensList: Ensemble[]
+  ) => {
+    const org = orgs.find(o => o.id === orgId);
+    if (!org) return;
+
+    setSelectedOrgId(orgId);
+    setIsEditMode(true);
+    setOrgForm({
+      name: org.name || "",
+      shortName: org.shortName || "",
+      urlSlug: org.urlSlug || "",
+      website: org.website || "",
+      socialMedia: org.socialMedia || "",
+      email: org.email || "",
+      religiousAffiliation: org.religiousAffiliation || "",
+      missionStatement: org.missionStatement || "",
+    });
+    setEnsembles(
+      ensList
+        .filter(e => e.organizationId === orgId)
+        .map(mapEnsembleToForm)
+    );
+  };
+
+  const refreshDirectoryData = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["/api/organizations"] }),
+      queryClient.invalidateQueries({ queryKey: ["/api/ensembles"] }),
+    ]);
+    const [orgs, ensList] = await Promise.all([
+      queryClient.fetchQuery<Organization[]>({ queryKey: ["/api/organizations"] }),
+      queryClient.fetchQuery<Ensemble[]>({ queryKey: ["/api/ensembles"] }),
+    ]);
+    return { orgs, ensList };
+  };
+
+  const showFeedback = (
+    type: "success" | "error",
+    title: string,
+    text: string,
+    toastOpts?: { title: string; description: string }
+  ) => {
+    setMessage({ type, title, text });
+    if (toastOpts) {
+      toast({
+        title: toastOpts.title,
+        description: toastOpts.description,
+        variant: type === "error" ? "destructive" : "default",
+      });
+    }
+    requestAnimationFrame(() => {
+      messageRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
   };
 
   const handleOrganizationChange = (orgId: string) => {
+    setMessage(null);
     if (orgId === "new") {
-      // Create new organization
       resetForm();
       setSelectedOrgId("new");
       setIsEditMode(false);
     } else {
-      // Edit existing organization
-      const org = organizations.find(o => o.id === orgId);
-      if (org) {
-        setSelectedOrgId(orgId);
-        setIsEditMode(true);
-        setOrgForm({
-          name: org.name || "",
-          shortName: org.shortName || "",
-          urlSlug: org.urlSlug || "",
-          website: org.website || "",
-          socialMedia: org.socialMedia || "",
-          email: org.email || "",
-          religiousAffiliation: org.religiousAffiliation || "",
-          missionStatement: org.missionStatement || ""
-        });
-        
-        // Load ensembles for this organization
-        const orgEnsembles = allEnsembles.filter(e => e.organizationId === orgId);
-        setEnsembles(orgEnsembles.map(e => ({
-          id: e.id,
-          name: e.name || "",
-          shortName: e.shortName || "",
-          website: e.website || "",
-          director: e.director || "",
-          ageGroup: e.ageGroup || "",
-          voiceType: e.voiceType || "",
-          ensembleType: e.ensembleType || "",
-          location: e.location || "",
-          auditioned: e.auditioned || "",
-          payLevel: e.payLevel || "",
-          ageRestrictions: e.ageRestrictions || "",
-          otherRestrictions: e.otherRestrictions || "",
-          season: e.season || "",
-          rehearsalDetails: e.rehearsalDetails || "",
-          description: e.description || ""
-        })));
-      }
+      loadOrganizationIntoForm(orgId, organizations, allEnsembles);
     }
   };
 
   const addNewEnsemble = () => {
-    const newEnsemble = {
+    const newEnsemble: EnsembleForm = {
       id: `new-${Date.now()}`,
       name: "",
       shortName: "",
@@ -206,7 +250,7 @@ export default function Admin() {
       season: "",
       rehearsalDetails: "",
       description: "",
-      isNew: true
+      isNew: true,
     };
     setEnsembles([...ensembles, newEnsemble]);
     setExpandedEnsembles(new Set(Array.from(expandedEnsembles).concat(newEnsemble.id)));
@@ -233,17 +277,48 @@ export default function Admin() {
     setExpandedEnsembles(newExpanded);
   };
 
+  const ensemblePayload = (
+    ensemble: (typeof ensembles)[0],
+    organizationId: string,
+    organizationName: string
+  ) => {
+    const { isNew: _isNew, id: _id, ...fields } = ensemble;
+    return {
+      ...fields,
+      organizationId,
+      organizationName,
+    };
+  };
+
+  const assertOk = async (response: Response, fallback: string) => {
+    if (response.ok) return;
+    let message = fallback;
+    try {
+      const data = await response.json();
+      if (data?.message) message = data.message;
+    } catch {
+      // ignore JSON parse failures
+    }
+    throw new Error(message);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     // Validation
     if (!orgForm.name.trim()) {
-      setMessage({ type: "error", text: "Organization name is required" });
+      showFeedback("error", "Missing organization name", "Add an organization name before saving.");
       return;
     }
     
     if (ensembles.length === 0) {
-      setMessage({ type: "error", text: "At least one ensemble is required" });
+      showFeedback("error", "No ensembles yet", "Add at least one ensemble before saving.");
+      return;
+    }
+
+    const unnamed = ensembles.find(ens => !ens.name.trim());
+    if (unnamed) {
+      showFeedback("error", "Ensemble needs a name", "Every ensemble must have a name before you can save.");
       return;
     }
 
@@ -253,10 +328,14 @@ export default function Admin() {
 
   const confirmSubmit = async () => {
     setShowConfirmDialog(false);
+    setIsSaving(true);
+    setMessage(null);
 
     try {
+      let savedOrgId = selectedOrgId;
+      let actionLabel = "updated";
+
       if (isEditMode) {
-        // Update existing organization
         const orgResponse = await fetch(`/api/admin/organizations/${selectedOrgId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -264,38 +343,45 @@ export default function Admin() {
           body: JSON.stringify(orgForm),
         });
 
-        if (!orgResponse.ok) {
-          throw new Error("Failed to update organization");
-        }
+        await assertOk(orgResponse, "Failed to update organization");
 
-        // Update existing ensembles and create new ones
-        for (const ensemble of ensembles) {
-          if (ensemble.isNew) {
-            // Create new ensemble
-            await fetch("/api/admin/ensembles", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
+        const existingOrgEnsembles = allEnsembles.filter(e => e.organizationId === selectedOrgId);
+        const keptIds = new Set(ensembles.filter(e => !e.isNew).map(e => e.id));
+        for (const existing of existingOrgEnsembles) {
+          if (!keptIds.has(existing.id)) {
+            const deleteResponse = await fetch(`/api/admin/ensembles/${existing.id}`, {
+              method: "DELETE",
               credentials: "include",
-              body: JSON.stringify({
-                ...ensemble,
-                organizationId: selectedOrgId,
-                organizationName: orgForm.name
-              }),
             });
-          } else {
-            // Update existing ensemble
-            await fetch(`/api/admin/ensembles/${ensemble.id}`, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              credentials: "include",
-              body: JSON.stringify(ensemble),
-            });
+            await assertOk(deleteResponse, "Failed to delete ensemble");
           }
         }
 
-        setMessage({ type: "success", text: "Organization and ensembles updated successfully!" });
+        for (const ensemble of ensembles) {
+          if (ensemble.isNew) {
+            const createResponse = await fetch("/api/admin/ensembles", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              credentials: "include",
+              body: JSON.stringify(
+                ensemblePayload(ensemble, selectedOrgId, orgForm.name)
+              ),
+            });
+            await assertOk(createResponse, "Failed to create ensemble");
+          } else {
+            const updateResponse = await fetch(`/api/admin/ensembles/${ensemble.id}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              credentials: "include",
+              body: JSON.stringify(
+                ensemblePayload(ensemble, selectedOrgId, orgForm.name)
+              ),
+            });
+            await assertOk(updateResponse, "Failed to update ensemble");
+          }
+        }
       } else {
-        // Create new organization
+        actionLabel = "created";
         const orgResponse = await fetch("/api/admin/organizations", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -303,36 +389,47 @@ export default function Admin() {
           body: JSON.stringify(orgForm),
         });
 
-        if (!orgResponse.ok) {
-          throw new Error("Failed to create organization");
-        }
+        await assertOk(orgResponse, "Failed to create organization");
 
         const newOrg = await orgResponse.json();
+        savedOrgId = newOrg.id;
 
-        // Create ensembles
         for (const ensemble of ensembles) {
-          await fetch("/api/admin/ensembles", {
+          const createResponse = await fetch("/api/admin/ensembles", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             credentials: "include",
-            body: JSON.stringify({
-              ...ensemble,
-              organizationId: newOrg.id,
-              organizationName: orgForm.name
-            }),
+            body: JSON.stringify(
+              ensemblePayload(ensemble, newOrg.id, orgForm.name)
+            ),
           });
+          await assertOk(createResponse, "Failed to create ensemble");
         }
-
-        setMessage({ type: "success", text: "Organization and ensembles created successfully!" });
       }
 
-      // Reset form after successful submission
-      resetForm();
-      
-      // Refresh data
-      window.location.reload();
+      const { orgs, ensList } = await refreshDirectoryData();
+      loadOrganizationIntoForm(savedOrgId, orgs, ensList);
+      setExpandedEnsembles(new Set());
+
+      const ensembleCount = ensList.filter(e => e.organizationId === savedOrgId).length;
+      const orgLabel = orgForm.shortName || orgForm.name;
+      showFeedback(
+        "success",
+        actionLabel === "created" ? "Organization created" : "Changes saved",
+        `${orgLabel} and ${ensembleCount} ensemble${ensembleCount === 1 ? "" : "s"} ${actionLabel}. The public site now shows these updates.`,
+        {
+          title: actionLabel === "created" ? "Created successfully" : "Saved successfully",
+          description: `${orgLabel} is live on the directory.`,
+        }
+      );
     } catch (error) {
-      setMessage({ type: "error", text: "Failed to save organization and ensembles" });
+      const text = error instanceof Error ? error.message : "Failed to save organization and ensembles";
+      showFeedback("error", "Save failed", text, {
+        title: "Save failed",
+        description: text,
+      });
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -342,35 +439,35 @@ export default function Admin() {
 
   const confirmDelete = async () => {
     setShowDeleteDialog(false);
-    
-    try {
-      // Delete all ensembles for this organization first
-      for (const ensemble of ensembles) {
-        if (!ensemble.isNew) {
-          await fetch(`/api/admin/ensembles/${ensemble.id}`, {
-            method: "DELETE",
-            credentials: "include",
-          });
-        }
-      }
+    setIsSaving(true);
 
-      // Delete the organization
+    try {
       const response = await fetch(`/api/admin/organizations/${selectedOrgId}`, {
         method: "DELETE",
         credentials: "include",
       });
+      await assertOk(response, "Failed to delete organization");
 
-      if (!response.ok) {
-        throw new Error("Failed to delete organization");
-      }
-
-      setMessage({ type: "success", text: "Organization and ensembles deleted successfully!" });
+      const orgLabel = orgForm.shortName || orgForm.name;
       resetForm();
-      
-      // Refresh data
-      window.location.reload();
+      await refreshDirectoryData();
+      showFeedback(
+        "success",
+        "Organization deleted",
+        `${orgLabel} and its ensembles have been removed from the directory.`,
+        {
+          title: "Deleted",
+          description: `${orgLabel} is no longer on the site.`,
+        }
+      );
     } catch (error) {
-      setMessage({ type: "error", text: "Failed to delete organization and ensembles" });
+      const text = error instanceof Error ? error.message : "Failed to delete organization and ensembles";
+      showFeedback("error", "Delete failed", text, {
+        title: "Delete failed",
+        description: text,
+      });
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -424,6 +521,7 @@ export default function Admin() {
                   ) : (
                     <CheckCircle className="h-4 w-4" />
                   )}
+                  <AlertTitle>{message.title}</AlertTitle>
                   <AlertDescription>{message.text}</AlertDescription>
                 </Alert>
               )}
@@ -454,16 +552,36 @@ export default function Admin() {
           </div>
         </div>
 
-        {message && (
-          <Alert className={`mb-6 ${message.type === "error" ? "border-red-500" : "border-green-500"}`}>
-            {message.type === "error" ? (
-              <AlertCircle className="h-4 w-4" />
-            ) : (
-              <CheckCircle className="h-4 w-4" />
-            )}
-            <AlertDescription>{message.text}</AlertDescription>
-          </Alert>
-        )}
+        <div ref={messageRef}>
+          {message && (
+            <Alert
+              className={`mb-6 ${
+                message.type === "error"
+                  ? "border-red-500 bg-red-50 text-red-950 dark:bg-red-950/30 dark:text-red-50"
+                  : "border-green-600 bg-green-50 text-green-950 dark:bg-green-950/30 dark:text-green-50"
+              }`}
+            >
+              {message.type === "error" ? (
+                <AlertCircle className="h-4 w-4" />
+              ) : (
+                <CheckCircle className="h-4 w-4" />
+              )}
+              <AlertTitle>{message.title}</AlertTitle>
+              <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <span>{message.text}</span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0 self-start bg-white/80 dark:bg-transparent"
+                  onClick={() => setMessage(null)}
+                >
+                  Dismiss
+                </Button>
+              </AlertDescription>
+            </Alert>
+          )}
+        </div>
 
         <Card>
           <CardHeader>
@@ -825,8 +943,17 @@ export default function Admin() {
 
                   {/* Submit Button */}
                   <div className="flex space-x-4 pt-6 border-t">
-                    <Button type="submit" className="flex-1">
-                      {isEditMode ? "Update Organization & Ensembles" : "Create Organization & Ensembles"}
+                    <Button type="submit" className="flex-1" disabled={isSaving}>
+                      {isSaving ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Saving…
+                        </>
+                      ) : isEditMode ? (
+                        "Update Organization & Ensembles"
+                      ) : (
+                        "Create Organization & Ensembles"
+                      )}
                     </Button>
                     {isEditMode && (
                       <Button 
@@ -843,6 +970,7 @@ export default function Admin() {
                       variant="outline" 
                       onClick={resetForm}
                       className="flex-1"
+                      disabled={isSaving}
                     >
                       Reset Form
                     </Button>

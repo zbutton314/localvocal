@@ -142,7 +142,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const organization = await storage.createOrganization(req.body);
       res.json(organization);
     } catch (error) {
-      res.status(500).json({ message: "Failed to create organization" });
+      const message = error instanceof Error ? error.message : "Failed to create organization";
+      res.status(500).json({ message });
+    }
+  });
+
+  app.put("/api/admin/organizations/:id", requireAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const organization = await storage.updateOrganization(id, req.body);
+      res.json(organization);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to update organization";
+      const status = message === "Organization not found" ? 404 : 500;
+      res.status(status).json({ message });
+    }
+  });
+
+  app.delete("/api/admin/organizations/:id", requireAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteOrganization(id);
+      res.json({ message: "Organization deleted" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to delete organization";
+      const status = message === "Organization not found" ? 404 : 500;
+      res.status(status).json({ message });
     }
   });
 
@@ -151,7 +176,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const ensemble = await storage.createEnsemble(req.body);
       res.json(ensemble);
     } catch (error) {
-      res.status(500).json({ message: "Failed to create ensemble" });
+      const message = error instanceof Error ? error.message : "Failed to create ensemble";
+      res.status(500).json({ message });
+    }
+  });
+
+  app.put("/api/admin/ensembles/:id", requireAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const ensemble = await storage.updateEnsemble(id, req.body);
+      res.json(ensemble);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to update ensemble";
+      const status = message === "Ensemble not found" ? 404 : 500;
+      res.status(status).json({ message });
+    }
+  });
+
+  app.delete("/api/admin/ensembles/:id", requireAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteEnsemble(id);
+      res.json({ message: "Ensemble deleted" });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Failed to delete ensemble";
+      const status = message === "Ensemble not found" ? 404 : 500;
+      res.status(status).json({ message });
     }
   });
 

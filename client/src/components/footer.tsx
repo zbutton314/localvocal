@@ -1,10 +1,26 @@
 import { Link } from "wouter";
 
+/** Small clickable eighth note used as the footer credit separator. */
+function EighthNoteLink() {
+  return (
+    <Link
+      href="/hidden-button"
+      className="inline-flex items-center justify-center mx-1.5 px-0.5 text-base leading-none text-gray-400 hover:text-gold transition-colors align-middle"
+      aria-label="About Zach, the other Button"
+      data-testid="link-hidden-button"
+      title="The other Button"
+    >
+      <span aria-hidden="true">♪</span>
+    </Link>
+  );
+}
+
 export function Footer() {
   const quickLinks = [
     { name: "Find Ensembles", href: "/directory" },
     { name: "Submit Your Group", href: "/submit-group" },
     { name: "Contact Us", href: "/contact" },
+    { name: "Buy Us a Coffee", href: "/support" },
   ];
 
   return (
@@ -38,6 +54,11 @@ export function Footer() {
 
         <div className="border-t border-gray-800 mt-6 pt-6 text-center text-gray-400 text-sm">
           <p>&copy; 2024 Local Vocal. All rights reserved.</p>
+          <p className="mt-2 inline-flex items-center justify-center flex-wrap">
+            <span>Vision by Kellyn</span>
+            <EighthNoteLink />
+            <span>Site by Zach</span>
+          </p>
         </div>
       </div>
     </footer>

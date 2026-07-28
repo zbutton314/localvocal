@@ -184,3 +184,368 @@
 .dark .text-bullet {
   color: hsl(210, 25%, 15%);
 }
+
+/* Hidden-button page: gift → cake prize reveal */
+.prize-gift {
+  --prize-box: #c45c48;
+  --prize-box-dark: #9a3f30;
+  --prize-ribbon: #e8c96a;
+  --prize-lid: #d46852;
+  position: relative;
+  width: 160px;
+  height: 200px;
+  margin: 0 auto;
+  cursor: pointer;
+  outline: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  overflow: visible;
+}
+
+.prize-gift:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 8px;
+  border-radius: 8px;
+}
+
+.prize-cake {
+  position: absolute;
+  left: 50%;
+  bottom: 55px;
+  width: 72px;
+  height: 70px;
+  margin-left: -36px;
+  opacity: 0;
+  transform: translateY(28px) scale(0.55);
+  /* Closing: cake retracts immediately (delay comes from this base state) */
+  transition:
+    transform 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0s,
+    opacity 0.28s ease 0s;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.prize-cake-layer {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 6px 6px 4px 4px;
+}
+
+.prize-cake-bottom {
+  bottom: 0;
+  width: 70px;
+  height: 30px;
+  background: linear-gradient(180deg, #355667 0%, #1b303c 100%);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+}
+
+.prize-cake-top {
+  bottom: 24px;
+  width: 58px;
+  height: 26px;
+  background: linear-gradient(180deg, #7a9aab 0%, #688799 100%);
+  box-shadow: inset 0 -2px 0 rgba(27, 48, 60, 0.25);
+}
+
+.prize-cake-ribbon {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  width: 72px;
+  height: 8px;
+  margin-left: -36px;
+  background: linear-gradient(180deg, #f07a5f 0%, #e86c4f 55%, #c75a40 100%);
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(27, 48, 60, 0.25);
+  z-index: 2;
+}
+
+.prize-cake-ribbon::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 10px;
+  height: 14px;
+  margin-left: -5px;
+  background: linear-gradient(180deg, #f0d878, #e8c96a);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(201, 168, 74, 0.5);
+}
+
+.prize-cake-icing {
+  position: absolute;
+  bottom: 44px;
+  left: 50%;
+  width: 62px;
+  height: 12px;
+  margin-left: -31px;
+  background: linear-gradient(180deg, #f5e6a8 0%, #e8c96a 100%);
+  border-radius: 40% 40% 20% 20%;
+  box-shadow: 0 2px 0 #c9a84a;
+  z-index: 3;
+}
+
+.prize-cake-icing::before,
+.prize-cake-icing::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  width: 9px;
+  height: 13px;
+  background: #e8c96a;
+  border-radius: 0 0 50% 50%;
+}
+
+.prize-cake-icing::before {
+  left: 10px;
+}
+
+.prize-cake-icing::after {
+  right: 10px;
+}
+
+.prize-note {
+  position: absolute;
+  z-index: 5;
+  font-size: 16px;
+  line-height: 1;
+  color: #e8c96a;
+  text-shadow: 0 1px 2px rgba(27, 48, 60, 0.35);
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.45s ease;
+  pointer-events: none;
+}
+
+.prize-note-left {
+  left: -2px;
+  bottom: 18px;
+  color: #e86c4f;
+  transform: rotate(-18deg) scale(0.7);
+}
+
+.prize-note-right {
+  right: -4px;
+  bottom: 28px;
+  font-size: 14px;
+  color: #f0d878;
+  transform: rotate(14deg) scale(0.7);
+}
+
+.prize-note-top {
+  left: 50%;
+  bottom: 78px;
+  margin-left: -7px;
+  font-size: 18px;
+  color: #1b303c;
+  transform: translateY(8px) scale(0.5);
+}
+
+.prize-gift.is-open .prize-note-left {
+  opacity: 1;
+  transform: rotate(-22deg) translate(-6px, -4px) scale(1);
+  transition-delay: 0.28s;
+  animation: prize-note-float 1.8s ease-in-out 0.45s infinite alternate;
+}
+
+.prize-gift.is-open .prize-note-right {
+  opacity: 1;
+  transform: rotate(16deg) translate(6px, -8px) scale(1);
+  transition-delay: 0.34s;
+  animation: prize-note-float 2s ease-in-out 0.55s infinite alternate-reverse;
+}
+
+.prize-gift.is-open .prize-note-top {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition-delay: 0.4s;
+  animation: prize-note-float 1.6s ease-in-out 0.5s infinite alternate;
+}
+
+@keyframes prize-note-float {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -4px;
+  }
+}
+
+.prize-candle {
+  position: absolute;
+  bottom: 52px;
+  left: 50%;
+  width: 6px;
+  height: 18px;
+  margin-left: -3px;
+  background: repeating-linear-gradient(
+    180deg,
+    #f7f2e4 0 4px,
+    #e86c4f 4px 8px
+  );
+  border-radius: 1px;
+  z-index: 4;
+}
+
+.prize-flame {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 10px;
+  height: 14px;
+  margin-left: -5px;
+  background: radial-gradient(circle at 50% 70%, #fff6a0 0%, #ff9a3c 55%, #e86c4f 100%);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  transform-origin: center bottom;
+}
+
+.prize-box-body {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 100px;
+  height: 72px;
+  margin-left: -50px;
+  background: linear-gradient(160deg, var(--prize-box) 0%, var(--prize-box-dark) 100%);
+  border-radius: 4px 4px 8px 8px;
+  box-shadow: 0 8px 16px rgba(27, 48, 60, 0.25);
+  z-index: 2;
+  transition: transform 0.4s ease;
+}
+
+.prize-box-body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 18px;
+  margin-left: -9px;
+  background: linear-gradient(180deg, var(--prize-ribbon), #c9a84a);
+}
+
+.prize-box-lid {
+  position: absolute;
+  left: 50%;
+  bottom: 72px;
+  width: 112px;
+  height: 28px;
+  margin-left: -56px;
+  background: linear-gradient(180deg, var(--prize-lid), var(--prize-box));
+  border-radius: 4px;
+  box-shadow: 0 4px 8px rgba(27, 48, 60, 0.2);
+  z-index: 3;
+  transform-origin: right bottom;
+  /* Closing: lid waits until cake is mostly back in */
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.32s;
+}
+
+.prize-box-lid::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 18px;
+  margin-left: -9px;
+  background: linear-gradient(180deg, #f0d878, var(--prize-ribbon));
+}
+
+.prize-bow {
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  width: 36px;
+  height: 20px;
+  margin-left: -18px;
+  z-index: 4;
+}
+
+.prize-bow::before,
+.prize-bow::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  width: 18px;
+  height: 14px;
+  background: var(--prize-ribbon);
+  border-radius: 50% 50% 40% 40%;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.1);
+}
+
+.prize-bow::before {
+  left: 0;
+  transform: rotate(-25deg);
+}
+
+.prize-bow::after {
+  right: 0;
+  transform: rotate(25deg);
+}
+
+.prize-bow-knot {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  background: #c9a84a;
+  border-radius: 50%;
+  z-index: 1;
+}
+
+/* Click-only open state
+   Transition delays are read from the *target* state:
+   - Opening → delays on .is-open (lid first, then cake)
+   - Closing → delays on base rules above (cake first, then lid) */
+.prize-gift.is-open .prize-box-lid {
+  transform: translate(-100px, -85px) rotate(-58deg);
+  transition-delay: 0s;
+}
+
+.prize-gift.is-open .prize-cake {
+  opacity: 1;
+  transform: translateY(-58px) scale(1);
+  z-index: 4;
+  transition:
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.16s,
+    opacity 0.35s ease 0.1s;
+}
+
+.prize-gift.is-open .prize-flame {
+  animation: prize-flicker 0.6s ease-in-out infinite alternate;
+}
+
+.prize-gift.is-open .prize-box-body {
+  transform: translateY(6px);
+}
+
+@keyframes prize-flicker {
+  from {
+    transform: scale(1) rotate(-4deg);
+    filter: brightness(1);
+  }
+  to {
+    transform: scale(1.12) rotate(4deg);
+    filter: brightness(1.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prize-gift .prize-box-lid,
+  .prize-gift .prize-cake,
+  .prize-gift .prize-box-body,
+  .prize-gift .prize-note {
+    transition: none;
+  }
+
+  .prize-gift.is-open .prize-flame,
+  .prize-gift.is-open .prize-note-left,
+  .prize-gift.is-open .prize-note-right,
+  .prize-gift.is-open .prize-note-top {
+    animation: none;
+  }
+}

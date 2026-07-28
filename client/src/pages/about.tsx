@@ -122,7 +122,7 @@ export default function About() {
             </div>
 
             <div className="relative">
-              <Card className="bg-gradient-to-br from-primary-light to-primary p-6 text-white">
+              <Card className="bg-gradient-to-br from-[#688799] to-[#1B303C] p-6 text-white">
                 <CardContent className="p-0">
                   <div className="text-center">
                     <h4 className="text-2xl font-bold mb-4">Our Mission</h4>
@@ -152,18 +152,6 @@ export default function About() {
                   }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-br from-gold/80 to-gold-dark/80" />
-                <div className="absolute -bottom-2 left-0 right-0 p-6 text-center">
-                  <div className="flex justify-center space-x-20">
-                    <div className="text-center">
-                      <p className="text-sm font-bold text-white drop-shadow-md">M.M. in Choral Conducting</p>
-                      <p className="text-xs text-white/90 font-medium">UMKC Conservatory</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-sm font-bold text-white drop-shadow-md">8+ years teaching</p>
-                      <p className="text-xs text-white/90 font-medium">KS/MO Public Schools, Allegro KC</p>
-                    </div>
-                  </div>
-                </div>
               </Card>
             </div>
 
@@ -171,7 +159,7 @@ export default function About() {
               <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
                 About Me
               </h2>
-              <h3 className="text-2xl font-semibold text-primary mb-4">
+              <h3 className="text-2xl font-semibold text-[#355667] mb-4">
                 Kellyn Button, Founder
               </h3>
               <div className="space-y-4 text-lg text-gray-600 dark:text-gray-300">
@@ -181,7 +169,7 @@ export default function About() {
               </div>
               <div className="mt-8">
                 <Link href="/contact">
-                  <Button className="bg-primary hover:bg-primary-dark text-white font-semibold px-6 py-3">
+                  <Button className="bg-gold hover:bg-gold-light text-white font-semibold px-6 py-3">
                     <Mail className="mr-2 h-4 w-4" />
                     Get in Touch
                     <ArrowRight className="ml-2 h-4 w-4" />

@@ -116,7 +116,7 @@ export default function OrganizationDetail() {
       case "True":
         return "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200";
       case "False":
-        return "bg-primary text-primary-foreground dark:bg-primary dark:text-primary-foreground";
+        return "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200";
       default:
         return "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200";
     }
@@ -125,7 +125,7 @@ export default function OrganizationDetail() {
   const getPayLevelBadgeColor = (payLevel: string) => {
     switch (payLevel) {
       case "Paid":
-        return "bg-primary text-primary-foreground dark:bg-primary dark:text-primary-foreground";
+        return "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200";
       case "Volunteer":
         return "bg-gray-200 text-gray-800 dark:bg-gray-600 dark:text-gray-200";
       case "Dues Required":
@@ -198,32 +198,32 @@ export default function OrganizationDetail() {
                   <div className="space-y-6">
                     {organization.ensembles.map((ensemble) => (
                       <div key={ensemble.id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-6">
-                        <div className="flex justify-between items-start mb-4">
+                        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(22.5rem,1.25fr)] gap-4 mb-4">
                           <div>
                             <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-1">
                               {ensemble.name}
                             </h3>
                           </div>
-                          <div className="flex gap-2 flex-wrap">
+                          <div className="flex gap-2 flex-wrap md:flex-nowrap items-start">
                             {ensemble.ensembleType && (
-                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getEnsembleTypeColor(ensemble.ensembleType)}`}>
+                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${getEnsembleTypeColor(ensemble.ensembleType)}`}>
                                 {ensemble.ensembleType}
                               </span>
                             )}
                             {ensemble.auditioned && (
-                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getAuditionedBadgeColor(ensemble.auditioned)}`}>
+                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${getAuditionedBadgeColor(ensemble.auditioned)}`}>
                                 {ensemble.auditioned === "True" ? "Auditioned" : "Non-Auditioned"}
                               </span>
                             )}
                             {ensemble.payLevel && (
-                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getPayLevelBadgeColor(ensemble.payLevel)}`}>
+                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${getPayLevelBadgeColor(ensemble.payLevel)}`}>
                                 {ensemble.payLevel}
                               </span>
                             )}
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(22.5rem,1.25fr)] gap-4 mb-4">
                           <div className="flex items-center text-sm text-gray-600 dark:text-gray-200">
                             <User className="h-4 w-4 mr-2" />
                             <span><strong>Director:</strong> {ensemble.director || ""}</span>
@@ -249,7 +249,7 @@ export default function OrganizationDetail() {
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(22.5rem,1.25fr)] gap-4 mb-4">
                           <div className="space-y-4">
                             <div className="flex items-center text-sm text-gray-600 dark:text-gray-200">
                               <Calendar className="h-4 w-4 mr-2" />

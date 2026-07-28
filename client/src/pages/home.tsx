@@ -104,7 +104,7 @@ export default function Home() {
               <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
                 Meet Your Choral Concierge
               </h2>
-              <h3 className="text-2xl font-semibold text-primary mb-4">
+              <h3 className="text-2xl font-semibold text-[#355667] mb-4">
                 Kellyn Button
               </h3>
               <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">
@@ -112,7 +112,7 @@ export default function Home() {
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link href="/about">
-                  <Button className="bg-primary hover:bg-primary-dark text-white font-semibold px-6 py-3">
+                  <Button className="bg-gold hover:bg-gold-light text-white font-semibold px-6 py-3">
                     <User className="mr-2 h-4 w-4" />
                     Learn More About Me
                   </Button>
@@ -131,13 +131,13 @@ export default function Home() {
                     const target = e.target as HTMLImageElement;
                     target.style.display = 'none';
                     target.parentElement!.innerHTML = `
-                      <div class="w-full h-full bg-gradient-to-br from-primary-light to-primary flex items-center justify-center text-white" style="aspect-ratio: 3/4;">
+                      <div class="w-full h-full bg-gradient-to-br from-[#688799] to-[#1B303C] flex items-center justify-center text-white" style="aspect-ratio: 3/4;">
                         <div class="text-center">
                           <svg class="h-16 w-16 mx-auto mb-4" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                           </svg>
                           <h4 class="text-xl font-semibold">Kellyn Button</h4>
-                          <p class="text-primary-light">Choral Concierge</p>
+                          <p class="text-white/80">Choral Concierge</p>
                         </div>
                       </div>
                     `;

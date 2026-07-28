@@ -11,6 +11,8 @@ import About from "@/pages/about";
 import Contact from "@/pages/contact";
 import OrganizationDetail from "@/pages/organization-detail";
 import SubmitGroup from "@/pages/submit-group";
+import HiddenButton from "@/pages/hidden-button";
+import Support from "@/pages/support";
 import Admin from "./pages/admin";
 import NotFound from "@/pages/not-found";
 
@@ -24,7 +26,9 @@ function Router() {
       <Route path="/about" component={About} />
       <Route path="/contact" component={Contact} />
       <Route path="/submit-group" component={SubmitGroup} />
+      <Route path="/support" component={Support} />
       <Route path="/orgs/:slug" component={OrganizationDetail} />
+      <Route path="/hidden-button" component={HiddenButton} />
       <Route path="/admin" component={Admin} />
       <Route component={NotFound} />
     </Switch>

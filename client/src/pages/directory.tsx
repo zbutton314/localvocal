@@ -400,7 +400,7 @@ export default function Directory() {
                 <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-500" />
                 <Input
                   type="text"
-                  placeholder="Search organizations, ensembles, or directors..."
+                  placeholder="Search organizations, directors, ensemble types..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-12 pr-4 py-3 text-base rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-dark-card text-gray-900 dark:text-dark-text focus:ring-2 focus:ring-gold focus:border-gold transition-colors duration-200"
@@ -413,11 +413,14 @@ export default function Directory() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Organization</label>
                 <Select value={organizationFilter} onValueChange={setOrganizationFilter}>
-                  <SelectTrigger data-testid="select-organization-filter">
-                    <SelectValue placeholder="All Organizations" />
+                  <SelectTrigger
+                    data-testid="select-organization-filter"
+                    className={`border-gray-300 ${organizationFilter === "all" ? "font-bold" : ""}`}
+                  >
+                    <SelectValue placeholder="All" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Organizations</SelectItem>
+                    <SelectItem value="all" className="font-bold">All</SelectItem>
                     {organizations
                       .sort((a, b) => a.name.localeCompare(b.name))
                       .map((org) => (
@@ -431,11 +434,14 @@ export default function Directory() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Age Group</label>
                 <Select value={ageGroupFilter} onValueChange={setAgeGroupFilter}>
-                  <SelectTrigger data-testid="select-age-group-filter">
-                    <SelectValue placeholder="All Ages" />
+                  <SelectTrigger
+                    data-testid="select-age-group-filter"
+                    className={`border-gray-300 ${ageGroupFilter === "all" ? "font-bold" : ""}`}
+                  >
+                    <SelectValue placeholder="All" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Ages</SelectItem>
+                    <SelectItem value="all" className="font-bold">All</SelectItem>
                     <SelectItem value="Adult">Adult</SelectItem>
                     <SelectItem value="Youth">Youth</SelectItem>
                     <SelectItem value="Children">Children</SelectItem>
@@ -445,11 +451,14 @@ export default function Directory() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Pay Level</label>
                 <Select value={payLevelFilter} onValueChange={setPayLevelFilter}>
-                  <SelectTrigger data-testid="select-pay-level-filter">
-                    <SelectValue placeholder="All Pay Levels" />
+                  <SelectTrigger
+                    data-testid="select-pay-level-filter"
+                    className={`border-gray-300 ${payLevelFilter === "all" ? "font-bold" : ""}`}
+                  >
+                    <SelectValue placeholder="All" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Pay Levels</SelectItem>
+                    <SelectItem value="all" className="font-bold">All</SelectItem>
                     <SelectItem value="Paid">Paid</SelectItem>
                     <SelectItem value="Volunteer">Volunteer</SelectItem>
                     <SelectItem value="Dues Required">Dues Required</SelectItem>
@@ -459,11 +468,14 @@ export default function Directory() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Auditioned</label>
                 <Select value={auditionFilter} onValueChange={setAuditionFilter}>
-                  <SelectTrigger data-testid="select-audition-filter">
+                  <SelectTrigger
+                    data-testid="select-audition-filter"
+                    className={`border-gray-300 ${auditionFilter === "all" ? "font-bold" : ""}`}
+                  >
                     <SelectValue placeholder="All" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All</SelectItem>
+                    <SelectItem value="all" className="font-bold">All</SelectItem>
                     <SelectItem value="yes">Yes</SelectItem>
                     <SelectItem value="no">No</SelectItem>
                   </SelectContent>
@@ -472,11 +484,14 @@ export default function Directory() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Voice Type</label>
                 <Select value={voiceTypeFilter} onValueChange={setVoiceTypeFilter}>
-                  <SelectTrigger data-testid="select-voice-type-filter">
-                    <SelectValue placeholder="All Voices" />
+                  <SelectTrigger
+                    data-testid="select-voice-type-filter"
+                    className={`border-gray-300 ${voiceTypeFilter === "all" ? "font-bold" : ""}`}
+                  >
+                    <SelectValue placeholder="All" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All Voices</SelectItem>
+                    <SelectItem value="all" className="font-bold">All</SelectItem>
                     <SelectItem value="SATB">SATB</SelectItem>
                     <SelectItem value="SA">SA</SelectItem>
                     <SelectItem value="TB">TB</SelectItem>

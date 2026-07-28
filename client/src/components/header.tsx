@@ -1,13 +1,10 @@
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { useTheme } from "@/contexts/theme-provider";
-import { Music, Moon, Sun, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 export function Header() {
-  const { theme, toggleTheme } = useTheme();
-  const [location] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navigation = [
@@ -44,20 +41,6 @@ export function Header() {
                                   <Link href="/" className="flex items-center" data-testid="link-home">
                         <h1 className="text-2xl font-['Cinzel_Decorative'] font-bold text-[#E86C4F] tracking-wide">Local Vocal</h1>
                       </Link>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleTheme}
-              className="p-2 rounded-lg bg-gray-700 text-gray-300 hover:bg-gray-600 flex-shrink-0"
-              data-testid="button-theme-toggle"
-            >
-              {theme === "dark" ? (
-                <Sun className="h-5 w-5" />
-              ) : (
-                <Moon className="h-5 w-5" />
-              )}
-            </Button>
           </div>
 
           <div className="flex items-center space-x-4 flex-shrink-0">

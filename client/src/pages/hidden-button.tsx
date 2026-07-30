@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { openBuyMeACoffee } from "@/components/buy-me-a-coffee";
 import { Button } from "@/components/ui/button";
 import { Home } from "lucide-react";
 
@@ -72,7 +73,15 @@ export default function HiddenButton() {
             By day, I'm a machine learning engineer working to help college students graduate
             faster. By night, I'm a Ph.D. student in Computer Science, desperately
             wishing I could graduate faster. And on weekends, I build and maintain this site.
-            If you're wondering, I can always use more coffee.
+            If you're wondering, I can always use more{" "}
+            <button
+              type="button"
+              onClick={openBuyMeACoffee}
+              className="bg-transparent border-0 p-0 cursor-pointer text-gold font-medium underline underline-offset-2 decoration-gold/50 hover:decoration-gold transition-colors"
+            >
+              coffee
+            </button>
+            .
           </p>
 
           <p>

@@ -1,16 +1,60 @@
 import { useEffect } from "react";
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
-import { Coffee } from "lucide-react";
+import { useLocation } from "wouter";
 
-const KOFI_EMBED_URL =
-  "https://ko-fi.com/localvocal/?hidefeed=true&widget=true&embed=true";
+export const BMC_PROFILE_URL = "https://www.buymeacoffee.com/localvocal";
 
 const BMC_SCRIPT_SRC =
   "https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js";
 
-export default function Support() {
+/** Opens the floating BMC panel, or falls back to the profile page. */
+export function openBuyMeACoffee(event?: { preventDefault?: () => void; stopPropagation?: () => void }) {
+  event?.preventDefault?.();
+  event?.stopPropagation?.();
+
+  const button = document.getElementById("bmc-wbtn");
+  if (button) {
+    // BMC expands a full-screen overlay on open. Clicking it synchronously during
+    // our button's click causes that same gesture to hit the overlay and close it
+    // (leaving an invisible pointer-cursor layer). Defer until after this click.
+    window.setTimeout(() => {
+      document.getElementById("bmc-wbtn")?.click();
+    }, 0);
+    return;
+  }
+  window.open(BMC_PROFILE_URL, "_blank", "noopener,noreferrer");
+}
+
+function lockIframeScroll(iframe: HTMLIFrameElement) {
+  iframe.setAttribute("scrolling", "no");
+  iframe.style.overflow = "hidden";
+}
+
+function teardownBuyMeACoffee() {
+  document.querySelector(`script[src="${BMC_SCRIPT_SRC}"]`)?.remove();
+  document.querySelector('style[data-bmc-size="true"]')?.remove();
+  document.getElementById("bmc-wbtn")?.remove();
+  document.querySelectorAll('iframe[src*="buymeacoffee.com"]').forEach((el) => {
+    el.remove();
+  });
+  // BMC also injects a wrapper + message bubble
+  document.querySelectorAll("#bmc-close-btn").forEach((el) => {
+    el.parentElement?.remove();
+  });
+}
+
+/**
+ * Site-wide Buy Me a Coffee floating widget. Skipped on /admin.
+ */
+export function BuyMeACoffeeWidget() {
+  const [location] = useLocation();
+  const enabled = !location.startsWith("/admin");
+
   useEffect(() => {
+    if (!enabled) {
+      teardownBuyMeACoffee();
+      return;
+    }
+
     const style = document.createElement("style");
     style.setAttribute("data-bmc-size", "true");
     // BMC sets height to viewport-120; size the panel to content and block
@@ -30,22 +74,16 @@ export default function Support() {
     `;
     document.head.appendChild(style);
 
-    const lockIframeScroll = (iframe: HTMLIFrameElement) => {
-      iframe.setAttribute("scrolling", "no");
-      iframe.style.overflow = "hidden";
-    };
-
     const observer = new MutationObserver(() => {
       const iframe = document.getElementById("bmc-iframe") as HTMLIFrameElement | null;
       if (iframe) lockIframeScroll(iframe);
     });
     observer.observe(document.body, { childList: true, subtree: true });
 
-    const existing = document.querySelector(
+    let script = document.querySelector(
       `script[src="${BMC_SCRIPT_SRC}"]`,
     ) as HTMLScriptElement | null;
 
-    let script = existing;
     if (!script) {
       script = document.createElement("script");
       script.src = BMC_SCRIPT_SRC;
@@ -75,47 +113,9 @@ export default function Support() {
 
     return () => {
       observer.disconnect();
-      style.remove();
-      script?.remove();
-      document.getElementById("bmc-wbtn")?.remove();
-      document.querySelectorAll('iframe[src*="buymeacoffee.com"]').forEach((el) => {
-        el.remove();
-      });
+      teardownBuyMeACoffee();
     };
-  }, []);
+  }, [enabled]);
 
-  return (
-    <div className="min-h-screen bg-white text-gray-900">
-      <Header />
-
-      <section className="bg-gradient-to-r from-[#688799] to-[#1B303C] py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="flex justify-center mb-4">
-            <Coffee className="h-10 w-10 text-gold" aria-hidden="true" />
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4">
-            Buy Us a Coffee
-          </h1>
-          <p className="text-xl text-gray-200 max-w-2xl mx-auto">
-            Local Vocal is a labor of love. If the directory has helped you find your next
-            ensemble, a coffee keeps the lights on — and the caffeine flowing.
-          </p>
-        </div>
-      </section>
-
-      <section className="py-12">
-        <div className="max-w-xl mx-auto px-4 sm:px-6 lg:px-8">
-          <iframe
-            id="kofiframe"
-            src={KOFI_EMBED_URL}
-            className="block w-full border-0 bg-white"
-            height={712}
-            title="Support Local Vocal on Ko-fi"
-          />
-        </div>
-      </section>
-
-      <Footer />
-    </div>
-  );
+  return null;
 }

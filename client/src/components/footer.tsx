@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { openBuyMeACoffee } from "@/components/buy-me-a-coffee";
 
 /** Small clickable eighth note used as the footer credit separator. */
 function EighthNoteLink() {
@@ -20,7 +21,6 @@ export function Footer() {
     { name: "Find Ensembles", href: "/directory" },
     { name: "Submit Your Group", href: "/submit-group" },
     { name: "Contact Us", href: "/contact" },
-    { name: "Buy Us a Coffee", href: "/support" },
   ];
 
   return (
@@ -48,6 +48,16 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <button
+                  type="button"
+                  onClick={openBuyMeACoffee}
+                  className="bg-transparent border-0 p-0 cursor-pointer text-gray-400 hover:text-white transition-colors text-sm"
+                  data-testid="link-buy-us-a-coffee"
+                >
+                  Buy Us a Coffee
+                </button>
+              </li>
             </ul>
           </div>
         </div>

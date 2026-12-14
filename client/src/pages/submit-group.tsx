@@ -58,10 +58,16 @@ export default function SubmitGroup() {
   const buildMessage = () => {
     const field = (label: string, value: string) => `${label}: ${value.trim() || '--'}`;
 
+    // Accept "example.org" as well as "https://example.org"
+    const trimmedWebsite = website.trim();
+    const normalizedWebsite = trimmedWebsite && !/^https?:\/\//i.test(trimmedWebsite)
+      ? `https://${trimmedWebsite}`
+      : trimmedWebsite;
+
     const sections = [
       [
         field('Organization', organizationName),
-        field('Website', website),
+        field('Website', normalizedWebsite),
         field('Mission statement', missionStatement),
       ],
       [
@@ -196,10 +202,11 @@ export default function SubmitGroup() {
                     <Label htmlFor="website" className="text-card-foreground">Website</Label>
                     <Input
                       id="website"
-                      type="url"
+                      type="text"
+                      inputMode="url"
                       value={website}
                       onChange={(e) => setWebsite(e.target.value)}
-                      placeholder=""
+                      placeholder="www.example.org"
                       className="bg-background border-input"
                     />
                   </div>

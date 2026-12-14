@@ -8,6 +8,8 @@ import { setupVite, serveStatic, log } from "./vite";
 config();
 
 const app = express();
+// Railway terminates HTTPS at its proxy. Trust it so secure session cookies are sent.
+app.set("trust proxy", 1);
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 

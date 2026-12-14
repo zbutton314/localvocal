@@ -45,7 +45,6 @@ Built with React, TypeScript, Tailwind, and Vite on the front end, and Express o
 ## Live Site Status (checked December 2026)
 
 - https://localvocalkc.org is up, but **not public**: every page and API call redirects to a Cloudflare Access login. Who can log in is managed in Cloudflare (Zero Trust > Access).
-- **Admin login does not persist on the live site:** refreshing `/admin` logs you out. The server does not set Express's `trust proxy`, so no session cookie is sent from behind a proxy.
 - **The "Submit Your Group" form does not send anything.** It shows a success message and discards the input.
 - There is no Railway volume, so the live site serves the data files that are in git.
 - Still to confirm in the Railway dashboard: which branch deploys, and whether a push deploys automatically.

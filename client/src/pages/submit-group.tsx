@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import emailjs from '@emailjs/browser';
+import { EMAILJS_CONFIG } from '../config/emailjs';
 import { Header } from '../components/header';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -6,7 +8,7 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Badge } from '../components/ui/badge';
-import { Plus, X, Info } from 'lucide-react';
+import { Plus, X, Info, AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '../components/ui/alert';
 
 interface Ensemble {
@@ -28,6 +30,7 @@ export default function SubmitGroup() {
   const [ensembles, setEnsembles] = useState<Ensemble[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [hasError, setHasError] = useState(false);
 
   const addEnsemble = () => {
     const newEnsemble: Ensemble = {
@@ -51,24 +54,68 @@ export default function SubmitGroup() {
     ));
   };
 
+  // The submission is emailed as plain text, using the contact form's template
+  const buildMessage = () => {
+    const field = (label: string, value: string) => `${label}: ${value.trim() || '--'}`;
+
+    const sections = [
+      [
+        field('Organization', organizationName),
+        field('Website', website),
+        field('Mission statement', missionStatement),
+      ],
+      [
+        field('Contact name', contactName),
+        field('Contact email', contactEmail),
+        field('Contact phone', contactPhone),
+      ],
+      ...ensembles.map((ensemble, index) => [
+        field(`Ensemble ${index + 1}`, ensemble.name),
+        field('Director', ensemble.director),
+        field('Genre/style', ensemble.genre),
+        field('Voice type', ensemble.voiceType),
+        field('Age group', ensemble.ageGroup),
+      ]),
+    ];
+
+    return sections.map(lines => lines.join('\n')).join('\n\n');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    // Simulate form submission
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    setIsSubmitting(false);
-    setShowSuccess(true);
-    
-    // Reset form
-    setOrganizationName('');
-    setWebsite('');
-    setMissionStatement('');
-    setContactName('');
-    setContactEmail('');
-    setContactPhone('');
-    setEnsembles([]);
+    setHasError(false);
+
+    try {
+      await emailjs.send(
+        EMAILJS_CONFIG.SERVICE_ID,
+        EMAILJS_CONFIG.TEMPLATE_ID,
+        {
+          from_name: contactName,
+          from_email: contactEmail,
+          subject: `New group submission: ${organizationName}`,
+          message: buildMessage(),
+          to_email: EMAILJS_CONFIG.TO_EMAIL,
+        },
+        EMAILJS_CONFIG.PUBLIC_KEY
+      );
+
+      setShowSuccess(true);
+
+      // Reset form only after a successful send, so nothing is lost on failure
+      setOrganizationName('');
+      setWebsite('');
+      setMissionStatement('');
+      setContactName('');
+      setContactEmail('');
+      setContactPhone('');
+      setEnsembles([]);
+    } catch (error) {
+      console.error('EmailJS Error:', error);
+      setHasError(true);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (showSuccess) {
@@ -307,6 +354,15 @@ export default function SubmitGroup() {
                 )}
               </CardContent>
             </Card>
+
+            {hasError && (
+              <Alert className="border-red-500">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>
+                  Sorry, there was an error sending your submission. Your information is still here, so please try again.
+                </AlertDescription>
+              </Alert>
+            )}
 
             <div className="flex justify-center">
               <Button

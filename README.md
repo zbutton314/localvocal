@@ -26,7 +26,7 @@ Browser
            /api/*      reads and writes data/*.json
            all else    serves the React app (client/)
 
-Contact form:  browser -> EmailJS -> email   (does not touch our server)
+Forms (contact, submit group): browser -> EmailJS -> email   (does not touch our server)
 Coffee widget: browser -> Buy Me a Coffee
 ```
 
@@ -45,7 +45,6 @@ Built with React, TypeScript, Tailwind, and Vite on the front end, and Express o
 ## Live Site Status (checked December 2026)
 
 - https://localvocalkc.org is up, but **not public**: every page and API call redirects to a Cloudflare Access login. Who can log in is managed in Cloudflare (Zero Trust > Access).
-- **The "Submit Your Group" form does not send anything.** It shows a success message and discards the input.
 - There is no Railway volume, so the live site serves the data files that are in git.
 - Still to confirm in the Railway dashboard: which branch deploys, and whether a push deploys automatically.
 

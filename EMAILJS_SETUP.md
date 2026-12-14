@@ -56,17 +56,16 @@ Sent from LocalVocal contact form
 
 ## Step 5: Update Your Configuration
 
-1. Open `client/src/config/emailjs.ts`
-2. Replace the placeholder values with your actual credentials:
+Add your values to the `.env` file in the project root (read by `client/src/config/emailjs.ts`):
 
-```typescript
-export const EMAILJS_CONFIG = {
-  SERVICE_ID: 'your_service_id_here', // From Step 2
-  TEMPLATE_ID: 'your_template_id_here', // From Step 3
-  PUBLIC_KEY: 'your_public_key_here', // From Step 4
-  TO_EMAIL: 'your-email@example.com' // Your email address
-};
 ```
+VITE_EMAILJS_SERVICE_ID=your_service_id
+VITE_EMAILJS_TEMPLATE_ID=your_template_id
+VITE_EMAILJS_PUBLIC_KEY=your_public_key
+VITE_TO_EMAIL=your-email@example.com
+```
+
+Set the same four variables in Railway for the live site. They are built into the site, so redeploy after changing them.
 
 ## Step 6: Test the Form
 
@@ -106,29 +105,6 @@ export const EMAILJS_CONFIG = {
 
 - The Public Key is safe to expose in frontend code
 - Never share your Private Key
-- Consider using environment variables for production
-
-## Optional: Environment Variables (Production)
-
-For production deployment, you can use environment variables:
-
-1. Create a `.env` file in your project root:
-```
-VITE_EMAILJS_SERVICE_ID=your_service_id
-VITE_EMAILJS_TEMPLATE_ID=your_template_id
-VITE_EMAILJS_PUBLIC_KEY=your_public_key
-VITE_TO_EMAIL=your-email@example.com
-```
-
-2. Update `client/src/config/emailjs.ts`:
-```typescript
-export const EMAILJS_CONFIG = {
-  SERVICE_ID: import.meta.env.VITE_EMAILJS_SERVICE_ID,
-  TEMPLATE_ID: import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-  PUBLIC_KEY: import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
-  TO_EMAIL: import.meta.env.VITE_TO_EMAIL,
-};
-```
 
 ## Support
 

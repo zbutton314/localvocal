@@ -63,7 +63,7 @@ export function Footer() {
         </div>
 
         <div className="border-t border-gray-800 mt-6 pt-6 text-center text-gray-400 text-sm">
-          <p>&copy; 2024 Local Vocal. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Local Vocal. All rights reserved.</p>
           <p className="mt-2 inline-flex items-center justify-center flex-wrap">
             <span>Vision by Kellyn</span>
             <EighthNoteLink />
